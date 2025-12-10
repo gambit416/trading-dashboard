@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MACROCYCLE TERMINAL V3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+        font-family: 'JetBrains Mono', monospace;
+        background:#000;
+        color:#00ff88;
+        min-height:100vh;
+        background: radial-gradient(circle at 50% 0%, #001a0d 0%, #000000 60%);
+    }
+    .header {
+        background:#000 !important;
+        padding:20px 40px;
+        border-bottom:1px solid #00ff8822;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:20px;
+    }
+    .logo { display:flex; align-items:center; gap:15px; }
+    .terminal-icon {
+        width:50px; height:50px; border:2px solid #00ff88; border-radius:50%;
+        display:flex; align-items:center; justify-content:center; font-size:28px;
+        box-shadow:0 0 25px #00ff8866; animation:pulse 3s infinite;
+    }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 25px #00ff8866} 50%{box-shadow:0 0 40px #00ff88aa} }
+    .logo h1 { font-size:22px; letter-spacing:2px; }
+    .logo h1 span { color:#fff; }
+    .logo .subtitle { font-size:11px; letter-spacing:3px; opacity:0.8; }
+    .header-right { display:flex; gap:25px; align-items:center; font-size:13px; flex-wrap:wrap; }
+    .dot { width:10px; height:10px; background:#00ff88; border-radius:50%; box-shadow:0 0 15px #00ff88; }
+    .status { display:flex; align-items:center; gap:8px; }
+
+    .container { max-width:600px; margin:0 auto; padding:30px 20px; }
+
+    .section-header {
+        text-transform:uppercase; font-size:11px; letter-spacing:3px; color:#666;
+        margin:35px 0 15px; display:flex; justify-content:space-between; align-items:center;
+    }
+    .live-data-btn {
+        background:#00ff8811; padding:6px 14px; border-radius:6px; font-size:11px;
+        cursor:pointer; display:flex; align-items:center; gap:8px;
+    }
+
+    .account-selector {
+        background:#0a0a0a; border:1px solid #00ff8833; border-radius:12px;
+        padding:20px; margin-bottom:20px;
+    }
+    .account-dropdown {
+        width:100%; background:#000; border:2px solid #00ff88; border-radius:8px;
+        padding:15px; color:#fff; font-size:18px; font-weight:bold;
+        font-family:inherit; cursor:pointer; outline:none; margin-bottom:15px;
+    }
+    .account-info {
+        display:grid; grid-template-columns:1fr 1fr; gap:12px;
+        font-size:12px; color:#999;
+    }
+    .account-info-item {
+        background:#050505; padding:10px; border-radius:6px;
+    }
+    .account-info-label { color:#666; margin-bottom:4px; }
+    .account-info-value { color:#00ff88; font-size:14px; font-weight:bold; }
+    .account-actions {
+        display:flex; gap:10px; margin-top:15px;
+    }
+    .account-btn {
+        flex:1; background:#00ff8811; border:1px solid #00ff8833; border-radius:6px;
+        padding:10px; color:#00ff88; cursor:pointer; font-family:inherit; font-size:12px;
+    }
+    .account-btn:hover { background:#00ff8822; }
+
+    .asset-box {
+        background:#0a0a0a; border:1px solid #00ff8833; border-radius:12px;
+        padding:25px;
+    }
+    .ticker-select {
+        width:100%; background:#000; border:2px solid #00ff88; border-radius:8px;
+        padding:15px; color:#fff; font-size:36px; font-weight:bold;
+        font-family:inherit; cursor:pointer; outline:none; margin-bottom:10px;
+    }
+    .ticker-select option { background:#000; color:#fff; font-size:18px; }
+    .driver {
+        background:#0d2818; border:1px solid #00ff8844; border-radius:10px;
+        padding:16px; font-size:13px; box-shadow:0 0 20px #00ff8811;
+    }
+    .driver span { color:#00ff88; font-weight:bold; }
+
+    .data-stack, .position-stack {
+        display:flex; flex-direction:column; gap:12px;
+    }
+    .data-item {
+        background:#0a0a0a; border:1px solid #00ff8822; border-radius:10px;
+        padding:20px; display:flex; justify-content:space-between; align-items:center;
+    }
+    .data-label { font-size:14px; color:#999; }
+    .data-value { font-size:22px; font-weight:bold; color:#fff !important; }
+    .input-field {
+        background:transparent; border:none; color:#fff; font-size:22px;
+        font-weight:bold; font-family:inherit; outline:none; text-align:right; width:150px;
+    }
+
+    .layers-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        height: 100%;
+    }
+    .layers {
+        display: flex;
+        gap: 12px;
+    }
+    .layer-btn {
+        width: 44px; height: 44px; border-radius: 50%; background: #0a0a0a;
+        border: 2px solid #00ff8833; color: #666; font-size: 18px;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s;
+    }
+    .layer-btn.active, .layer-btn:hover {
+        background: #00ff88; color: #000; border-color: #00ff88;
+        box-shadow: 0 0 25px #00ff88;
+    }
+
+    .positions-container {
+        background:#0a0a0a; border:1px solid #00ff8833; border-radius:12px;
+        padding:20px;
+    }
+    .positions-header {
+        display:flex; justify-content:space-between; align-items:center;
+        margin-bottom:15px; padding-bottom:15px; border-bottom:1px solid #00ff8822;
+    }
+    .positions-summary {
+        font-size:12px; color:#999;
+    }
+    .add-position-btn {
+        background:#00ff8811; border:1px solid #00ff8833; border-radius:6px;
+        padding:8px 16px; color:#00ff88; cursor:pointer; font-family:inherit;
+        font-size:12px; font-weight:bold;
+    }
+    .add-position-btn:hover { background:#00ff8822; }
+    
+    .position-card {
+        background:#050505; border:1px solid #00ff8822; border-radius:8px;
+        padding:15px; margin-bottom:12px;
+    }
+    .position-header {
+        display:flex; justify-content:space-between; align-items:center;
+        margin-bottom:10px;
+    }
+    .position-ticker {
+        font-size:18px; font-weight:bold; color:#00ff88;
+    }
+    .position-pnl {
+        font-size:16px; font-weight:bold;
+    }
+    .position-pnl.positive { color:#00ff88; }
+    .position-pnl.negative { color:#ff4444; }
+    .position-details {
+        font-size:12px; color:#999; margin-bottom:8px;
+    }
+    .position-stops {
+        font-size:11px; color:#666; margin-bottom:10px;
+    }
+    .position-actions {
+        display:flex; gap:8px;
+    }
+    .position-action-btn {
+        flex:1; background:#0a0a0a; border:1px solid #00ff8822; border-radius:4px;
+        padding:8px; color:#00ff88; cursor:pointer; font-family:inherit;
+        font-size:11px; text-align:center;
+    }
+    .position-action-btn:hover { background:#00ff8811; }
+    .position-action-btn.exit { border-color:#ff444433; color:#ff4444; }
+    .position-action-btn.exit:hover { background:#ff444411; }
+
+    .empty-positions {
+        text-align:center; padding:40px 20px; color:#666; font-size:14px;
+    }
+
+    .run-btn {
+        width:100%; padding:20px; background:linear-gradient(90deg,#00ff88,#00cc77);
+        color:#000; border:none; border-radius:30px; font-size:18px; font-weight:bold;
+        letter-spacing:4px; cursor:pointer; margin:35px 0;
+        box-shadow:0 0 40px #00ff8866; transition:all 0.3s;
+    }
+    .run-btn:hover { transform:translateY(-3px); box-shadow:0 10px 50px #00ff88aa; }
+
+    .matrix {
+        background:#0a0a0a; border:1px solid #00ff8822; border-radius:12px;
+        overflow-x: auto; margin-top:20px;
+    }
+    .matrix table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    .matrix th, .matrix td {
+        padding: 16px 4px;
+        text-align: center;
+        border-bottom: 1px solid #00ff8811;
+        font-size: 10px;
+    }
+    .matrix tr:last-child td {
+        border-bottom: none;
+    }
+    .matrix th {
+        color: #666;
+        letter-spacing: 2px;
+        font-weight: normal;
+        font-size: 10px;
+        text-transform: uppercase;
+        background: #050505;
+        border-bottom: 1px solid #00ff8822;
+    }
+    .matrix td:first-child {
+        text-align: left;
+        padding-left: 12px;
+        color: #00ff88;
+        font-weight: bold;
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+
+    .dot-small {
+        display:inline-block; width:6px; height:6px; border-radius:50%;
+        background:#1a1a1a; border: 1px solid #333;
+    }
+    .dot-small.active {
+        background:#00ff88;
+        border-color: #00ff88;
+        box-shadow:0 0 15px #00ff88, 0 0 30px #00ff8866;
+        animation:pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot { 
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.4); opacity: 0.8; }
+    }
+
+    .output {
+        min-height:380px; background:#0a0a0a; border:1px solid #00ff8822;
+        border-radius:12px; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; padding:30px;
+        position: relative; overflow: hidden;
+    }
+    .output::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: radial-gradient(circle at center, rgba(0,255,136,0.03) 0%, transparent 70%);
+        animation: breathe 4s ease-in-out infinite;
+    }
+    @keyframes breathe {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.8; }
+    }
+    .pulse-icon {
+        width:100px; height:100px; border:3px solid #00ff88; border-radius:50%;
+        display:flex; align-items:center; justify-content:center; font-size:44px;
+        animation:ring 3s ease-in-out infinite; 
+        box-shadow:0 0 40px #00ff8844, inset 0 0 30px #00ff8811;
+        position: relative;
+        z-index: 1;
+    }
+    @keyframes ring { 
+        0%, 100% { transform:scale(1); box-shadow:0 0 40px #00ff8844, inset 0 0 30px #00ff8811; }
+        50% { transform:scale(1.12); box-shadow:0 0 80px #00ff88aa, inset 0 0 50px #00ff8822; }
+    }
+    .awaiting { 
+        font-size:26px; margin:28px 0 8px; letter-spacing:4px; 
+        color:#fff; z-index: 1; position: relative;
+        text-shadow: 0 0 20px rgba(0,255,136,0.5);
+    }
+    .sub { 
+        font-size:11px; color:#666; letter-spacing:5px; 
+        z-index: 1; position: relative; opacity: 0.7;
+    }
+
+    .output-content {
+        width: 100%;
+        text-align: left;
+    }
+
+    .rec-card {
+        background: #050505;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+    }
+
+    .rec-action {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .rec-message {
+        font-size: 14px;
+        color: #fff;
+        margin-bottom: 6px;
+    }
+
+    .rec-details {
+        font-size: 12px;
+        color: #999;
+    }
+
+    .rec-sub {
+        font-size: 11px;
+        color: #666;
+        margin-top: 6px;
+        font-style: italic;
+    }
+
+    .copy-btn {
+        background:#00ff8811; border:1px solid #00ff8833; border-radius:4px;
+        padding:8px 16px; color:#00ff88; cursor:pointer; font-family:inherit;
+        font-size:11px; margin-top:10px; display:inline-block;
+    }
+    .copy-btn:hover { background:#00ff8822; }
+
+    .footer-stats {
+        display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:50px;
+    }
+    .stat {
+        text-align:center; padding:25px; background:#0a0a0a;
+        border:1px solid #00ff8822; border-radius:12px;
+    }
+    .stat-label { font-size:11px; color:#666; letter-spacing:2px; margin-bottom:10px; }
+    .stat-value { font-size:42px; font-weight:bold; color:#fff; }
+
+    .api-box {
+        background:#0a0a0a; border:1px solid #00ff8822; border-radius:12px;
+        padding:20px; margin-bottom:20px;
+    }
+    .api-input {
+        width:100%; background:#000; border:1px solid #00ff8833; border-radius:8px;
+        padding:12px; color:#00ff88; font-family:inherit; font-size:14px;
+        outline:none; margin-top:10px;
+    }
+    .api-link {
+        color:#00ff88; text-decoration:none;
+    }
+
+    .error-box {
+        background:#2a0d0d; border:1px solid #ff444444; border-radius:12px;
+        padding:15px; margin-bottom:20px; color:#ff4444;
+    }
+
+    .col-highlight {
+        background: rgba(0, 255, 136, 0.05);
+    }
+    .col-highlight-header {
+        color: #00ff88 !important;
+        font-weight: bold;
+    }
+
+    .modal {
+        display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+        background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center;
+    }
+    .modal.active { display:flex; }
+    .modal-content {
+        background:#0a0a0a; border:2px solid #00ff88; border-radius:12px;
+        padding:30px; max-width:500px; width:90%; max-height:90vh; overflow-y:auto;
+    }
+    .modal-header {
+        font-size:18px; font-weight:bold; margin-bottom:20px; color:#00ff88;
+    }
+    .modal-field {
+        margin-bottom:20px;
+    }
+    .modal-label {
+        display:block; font-size:12px; color:#999; margin-bottom:8px;
+    }
+    .modal-input {
+        width:100%; background:#000; border:1px solid #00ff8833; border-radius:6px;
+        padding:12px; color:#fff; font-family:inherit; font-size:14px; outline:none;
+    }
+    .modal-actions {
+        display:flex; gap:12px; margin-top:30px;
+    }
+    .modal-btn {
+        flex:1; padding:12px; border-radius:6px; font-family:inherit;
+        font-size:14px; font-weight:bold; cursor:pointer;
+    }
+    .modal-btn.primary {
+        background:#00ff88; color:#000; border:none;
+    }
+    .modal-btn.secondary {
+        background:#0a0a0a; color:#00ff88; border:1px solid #00ff8833;
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">
+        <div class="terminal-icon">>_</div>
+        <div>
+            <h1><span>MACRO</span>CYCLE</h1>
+            <div class="subtitle">TERMINAL V3.0</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <span style="cursor:pointer" onclick="window.open('https://docs.polygon.io', '_blank')">📖 DOCS</span>
+        <div class="status"><div class="dot"></div><span>ONLINE</span></div>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- API Key Input -->
+    <div id="apiBox" class="api-box" style="display:none">
+        <div style="font-size:14px; color:#666; margin-bottom:10px">Enter Polygon.io API Key:</div>
+        <input type="text" id="apiKeyInput" class="api-input" placeholder="Your API key">
+        <div style="font-size:11px; color:#666; margin-top:8px">
+            Get a free key at <a href="https://polygon.io" target="_blank" class="api-link">polygon.io</a>
+        </div>
+    </div>
+
+    <!-- Error Box -->
+    <div id="errorBox" class="error-box" style="display:none"></div>
+
+    <!-- Account Selector -->
+    <div class="section-header">ACCOUNT MANAGEMENT</div>
+    <div class="account-selector">
+        <select id="accountSelect" class="account-dropdown" onchange="switchAccount()">
+            <!-- Populated dynamically -->
+        </select>
+        <div class="account-info" id="accountInfo">
+            <!-- Populated dynamically -->
+        </div>
+        <div class="account-actions">
+            <button class="account-btn" onclick="openAccountModal('add')">+ ADD ACCOUNT</button>
+            <button class="account-btn" onclick="openAccountModal('edit')">⚙️ EDIT ACCOUNT</button>
+        </div>
+    </div>
+
+    <!-- Asset Selection -->
+    <div class="section-header">
+        ASSET SELECTION 
+        <div class="live-data-btn" onclick="fetchMarketData()">
+            <span id="dataBtn">🔄 LIVE DATA</span>
+        </div>
+    </div>
+    <div class="asset-box">
+        <select id="tickerSelect" class="ticker-select" onchange="updateDriver()">
+            <option value="GLD">GLD - GOLD</option>
+            <option value="SLV">SLV - SILVER</option>
+            <option value="USO">USO - CRUDE OIL</option>
+            <option value="UGA">UGA - GASOLINE</option>
+            <option value="QQQ">QQQ - NASDAQ</option>
+            <option value="SPY">SPY - S&P 500</option>
+            <option value="UNG">UNG - NATURAL GAS</option>
+            <option value="CORN">CORN - CORN</option>
+            <option value="SOYB">SOYB - SOYBEANS</option>
+            <option value="WEAT">WEAT - WHEAT</option>
+        </select>
+        <div class="driver" id="driverText">
+            <span>[DRIVER]</span> Indian wedding season, safe-haven flows, year-end positioning
+        </div>
+    </div>
+
+    <!-- Market Data -->
+    <div class="section-header">MARKET DATA</div>
+    <div class="data-stack">
+        <div class="data-item">
+            <div class="data-label">Date</div>
+            <div class="data-value" id="dateDisplay">Dec 06, 2025</div>
+        </div>
+        <div class="data-item">
+            <div class="data-label">Price ($)</div>
+            <div class="data-value" id="priceDisplay">—</div>
+        </div>
+        <div class="data-item">
+            <div class="data-label">RSI (14)</div>
+            <div class="data-value" id="rsiDisplay">—</div>
+        </div>
+    </div>
+
+    <!-- Active Positions -->
+    <div class="section-header">ACTIVE POSITIONS</div>
+    <div class="positions-container">
+        <div class="positions-header">
+            <div class="positions-summary" id="positionsSummary">0 of 6 positions</div>
+            <button class="add-position-btn" onclick="openPositionModal('add')">+ ADD POSITION</button>
+        </div>
+        <div id="positionsContainer">
+            <div class="empty-positions">No active positions</div>
+        </div>
+    </div>
+
+    <!-- Current Position (Legacy - for manual analysis) -->
+    <div class="section-header">MANUAL POSITION ANALYSIS (OPTIONAL)</div>
+    <div class="position-stack">
+        <div class="data-item">
+            <div class="data-label">Avg Entry</div>
+            <input class="input-field" id="avgEntryInput" type="number" step="0.01" value="0.00">
+        </div>
+        <div class="data-item">
+            <div class="data-label">Layers</div>
+            <div class="layers-wrapper">
+                <div class="layers" id="layersContainer">
+                    <div class="layer-btn active" onclick="selectLayer(0)">0</div>
+                    <div class="layer-btn" onclick="selectLayer(1)">1</div>
+                    <div class="layer-btn" onclick="selectLayer(2)">2</div>
+                    <div class="layer-btn" onclick="selectLayer(3)">3</div>
+                    <div class="layer-btn" onclick="selectLayer(4)">4</div>
+                    <div class="layer-btn" onclick="selectLayer(5)">5</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Run Analysis Button -->
+    <button class="run-btn" onclick="runAnalysis()">RUN ANALYSIS</button>
+
+    <!-- Seasonal Matrix -->
+    <div class="section-header">SEASONAL MATRIX</div>
+    <div class="matrix">
+        <table id="seasonalTable">
+            <thead>
+                <tr id="matrixHeader">
+                    <th>TICKER</th>
+                    <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MAY</th><th>JUN</th>
+                    <th>JUL</th><th>AUG</th><th>SEP</th><th>OCT</th><th>NOV</th><th>DEC</th>
+                </tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+        </table>
+    </div>
+
+    <!-- Analysis Output -->
+    <div class="section-header">ANALYSIS OUTPUT</div>
+    <div class="output" id="outputBox">
+        <div class="pulse-icon">~/</div>
+        <div class="awaiting">Awaiting Data</div>
+        <div class="sub">// INITIATE SEQUENCE //</div>
+    </div>
+
+    <!-- Footer Stats -->
+    <div class="footer-stats">
+        <div class="stat">
+            <div class="stat-label">BACKTEST CAGR</div>
+            <div class="stat-value">31.3%</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">WIN RATE</div>
+            <div class="stat-value">68.3%</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Account Modal -->
+<div id="accountModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header" id="accountModalTitle">Add Account</div>
+        <div class="modal-field">
+            <label class="modal-label">Account Name</label>
+            <input type="text" class="modal-input" id="accountName" placeholder="e.g., Main Account">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Equity ($)</label>
+            <input type="number" class="modal-input" id="accountEquity" placeholder="100000">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Risk Per Trade (%)</label>
+            <input type="number" class="modal-input" id="accountRisk" step="0.1" placeholder="3.0">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Stop Loss (%)</label>
+            <input type="number" class="modal-input" id="accountStop" step="0.1" placeholder="5.5">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Max Positions</label>
+            <input type="number" class="modal-input" id="accountMaxPos" placeholder="6">
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn secondary" onclick="closeAccountModal()">CANCEL</button>
+            <button class="modal-btn primary" onclick="saveAccount()">SAVE</button>
+        </div>
+    </div>
+</div>
+
+<!-- Position Modal -->
+<div id="positionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header" id="positionModalTitle">Add Position</div>
+        <div class="modal-field">
+            <label class="modal-label">Ticker</label>
+            <input type="text" class="modal-input" id="positionTicker" placeholder="QQQ">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Entry Price ($)</label>
+            <input type="number" class="modal-input" id="positionEntry" step="0.01" placeholder="485.32">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Shares</label>
+            <input type="number" class="modal-input" id="positionShares" placeholder="150">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Peak Price ($) - Optional</label>
+            <input type="number" class="modal-input" id="positionPeak" step="0.01" placeholder="Leave blank to use entry">
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn secondary" onclick="closePositionModal()">CANCEL</button>
+            <button class="modal-btn primary" onclick="savePosition()">SAVE</button>
+        </div>
+    </div>
+</div>
+
+<!-- Update Position Modal -->
+<div id="updatePositionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Add Layer to Position</div>
+        <div class="modal-field">
+            <label class="modal-label">Additional Shares</label>
+            <input type="number" class="modal-input" id="updateShares" placeholder="83">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Fill Price ($)</label>
+            <input type="number" class="modal-input" id="updatePrice" step="0.01" placeholder="478.50">
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn secondary" onclick="closeUpdatePositionModal()">CANCEL</button>
+            <button class="modal-btn primary" onclick="updatePosition()">UPDATE</button>
+        </div>
+    </div>
+</div>
+
+<!-- Update Peak Modal -->
+<div id="updatePeakModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Update Peak Price</div>
+        <div class="modal-field">
+            <label class="modal-label">New Peak Price ($)</label>
+            <input type="number" class="modal-input" id="newPeakPrice" step="0.01">
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn secondary" onclick="closeUpdatePeakModal()">CANCEL</button>
+            <button class="modal-btn primary" onclick="savePeakPrice()">UPDATE</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const SEASONAL_MAP = {
+  GLD: [1, 7, 12],
+  SLV: [1, 7, 8],
+  USO: [2, 6],
+  UGA: [2, 3, 4, 5, 6, 12],
+  QQQ: [3, 4, 5, 7, 8, 10],
+  SPY: [3, 4, 7, 11, 12],
+  UNG: [4, 9],
+  CORN: [1, 4, 9, 12],
+  SOYB: [6, 10, 11, 12],
+  WEAT: [9, 12]
+};
+
+const ASSET_INFO = {
+  GLD: { name: 'GOLD', driver: 'Indian wedding season, safe-haven flows, year-end positioning' },
+  SLV: { name: 'SILVER', driver: 'Industrial demand restart, summer demand surge' },
+  USO: { name: 'CRUDE OIL', driver: 'Refinery turnaround, peak driving season demand' },
+  UGA: { name: 'GASOLINE', driver: 'Driving season, summer blend switch, year-end travel' },
+  QQQ: { name: 'NASDAQ', driver: 'Tech earnings season, historical momentum patterns' },
+  SPY: { name: 'S&P 500', driver: 'Earnings season strength, Santa Claus rally' },
+  UNG: { name: 'NATURAL GAS', driver: 'Heating season volatility, winter positioning' },
+  CORN: { name: 'CORN', driver: 'Planting uncertainty, harvest pressure, year-end tightness' },
+  SOYB: { name: 'SOYBEANS', driver: 'Weather-critical growth, harvest rally, export demand' },
+  WEAT: { name: 'WHEAT', driver: 'Fall planting season, winter wheat concerns' }
+};
+
+const LAYER_SIZES = [0.30, 0.25, 0.20, 0.15, 0.10];
+
+let selectedLayers = 0;
+let marketPrice = 0;
+let marketRSI = 0;
+let apiKey = localStorage.getItem('polygonApiKey') || '';
+let accounts = [];
+let positions = [];
+let activeAccountId = null;
+let editingAccountId = null;
+let editingPositionId = null;
+let updatingPositionId = null;
+let peakPricePositionId = null;
+
+// Initialize
+window.onload = function() {
+    loadAccounts();
+    loadPositions();
+    updateDate();
+    buildSeasonalMatrix();
+    renderAccounts();
+    renderPositions();
+    if (apiKey) {
+        document.getElementById('apiKeyInput').value = apiKey;
+    }
+};
+
+function loadAccounts() {
+    const stored = localStorage.getItem('macrocycle_accounts');
+    if (stored) {
+        accounts = JSON.parse(stored);
+        activeAccountId = accounts.find(a => a.active)?.id || accounts[0]?.id;
+    } else {
+        // Create default account
+        accounts = [{
+            id: 'default',
+            name: 'Main Account',
+            equity: 100000,
+            riskPerTrade: 0.03,
+            stopLoss: 0.055,
+            maxPositions: 6,
+            active: true
+        }];
+        activeAccountId = 'default';
+        saveAccounts();
+    }
+}
+
+function loadPositions() {
+    const stored = localStorage.getItem('macrocycle_positions');
+    positions = stored ? JSON.parse(stored) : [];
+}
+
+function saveAccounts() {
+    localStorage.setItem('macrocycle_accounts', JSON.stringify(accounts));
+}
+
+function savePositions() {
+    localStorage.setItem('macrocycle_positions', JSON.stringify(positions));
+}
+
+function getActiveAccount() {
+    return accounts.find(a => a.id === activeAccountId);
+}
+
+function renderAccounts() {
+    const select = document.getElementById('accountSelect');
+    select.innerHTML = '';
+    
+    accounts.forEach(acc => {
+        const option = document.createElement('option');
+        option.value = acc.id;
+        option.textContent = acc.name;
+        if (acc.active) option.selected = true;
+        select.appendChild(option);
+    });
+    
+    updateAccountInfo();
+}
+
+function updateAccountInfo() {
+    const account = getActiveAccount();
+    if (!account) return;
+    
+    const infoDiv = document.getElementById('accountInfo');
+    infoDiv.innerHTML = `
+        <div class="account-info-item">
+            <div class="account-info-label">EQUITY</div>
+            <div class="account-info-value">${account.equity.toLocaleString()}</div>
+        </div>
+        <div class="account-info-item">
+            <div class="account-info-label">RISK/TRADE</div>
+            <div class="account-info-value">${(account.riskPerTrade * 100).toFixed(1)}%</div>
+        </div>
+        <div class="account-info-item">
+            <div class="account-info-label">STOP LOSS</div>
+            <div class="account-info-value">${(account.stopLoss * 100).toFixed(1)}%</div>
+        </div>
+        <div class="account-info-item">
+            <div class="account-info-label">MAX POSITIONS</div>
+            <div class="account-info-value">${account.maxPositions}</div>
+        </div>
+    `;
+}
+
+function switchAccount() {
+    const select = document.getElementById('accountSelect');
+    const newId = select.value;
+    
+    accounts.forEach(a => a.active = (a.id === newId));
+    activeAccountId = newId;
+    
+    saveAccounts();
+    updateAccountInfo();
+    renderPositions();
+}
+
+function openAccountModal(mode) {
+    const modal = document.getElementById('accountModal');
+    const title = document.getElementById('accountModalTitle');
+    
+    if (mode === 'add') {
+        title.textContent = 'Add Account';
+        document.getElementById('accountName').value = '';
+        document.getElementById('accountEquity').value = '100000';
+        document.getElementById('accountRisk').value = '3.0';
+        document.getElementById('accountStop').value = '5.5';
+        document.getElementById('accountMaxPos').value = '6';
+        editingAccountId = null;
+    } else {
+        title.textContent = 'Edit Account';
+        const account = getActiveAccount();
+        document.getElementById('accountName').value = account.name;
+        document.getElementById('accountEquity').value = account.equity;
+        document.getElementById('accountRisk').value = (account.riskPerTrade * 100).toFixed(1);
+        document.getElementById('accountStop').value = (account.stopLoss * 100).toFixed(1);
+        document.getElementById('accountMaxPos').value = account.maxPositions;
+        editingAccountId = account.id;
+    }
+    
+    modal.classList.add('active');
+}
+
+function closeAccountModal() {
+    document.getElementById('accountModal').classList.remove('active');
+}
+
+function saveAccount() {
+    const name = document.getElementById('accountName').value;
+    const equity = parseFloat(document.getElementById('accountEquity').value);
+    const risk = parseFloat(document.getElementById('accountRisk').value) / 100;
+    const stop = parseFloat(document.getElementById('accountStop').value) / 100;
+    const maxPos = parseInt(document.getElementById('accountMaxPos').value);
+    
+    if (!name || !equity || !risk || !stop || !maxPos) {
+        alert('Please fill all fields');
+        return;
+    }
+    
+    if (editingAccountId) {
+        const account = accounts.find(a => a.id === editingAccountId);
+        account.name = name;
+        account.equity = equity;
+        account.riskPerTrade = risk;
+        account.stopLoss = stop;
+        account.maxPositions = maxPos;
+    } else {
+        const newAccount = {
+            id: 'acc_' + Date.now(),
+            name,
+            equity,
+            riskPerTrade: risk,
+            stopLoss: stop,
+            maxPositions: maxPos,
+            active: false
+        };
+        accounts.push(newAccount);
+    }
+    
+    saveAccounts();
+    renderAccounts();
+    closeAccountModal();
+}
+
+function renderPositions() {
+    const account = getActiveAccount();
+    const accountPositions = positions.filter(p => p.accountId === activeAccountId);
+    
+    const summary = document.getElementById('positionsSummary');
+    summary.textContent = `${accountPositions.length} of ${account.maxPositions} positions`;
+    
+    const container = document.getElementById('positionsContainer');
+    
+    if (accountPositions.length === 0) {
+        container.innerHTML = '<div class="empty-positions">No active positions</div>';
+        return;
+    }
+    
+    container.innerHTML = '';
+    accountPositions.forEach(pos => {
+        const avgEntry = calculateAvgEntry(pos.layers);
+        const totalShares = pos.layers.reduce((sum, l) => sum + l.shares, 0);
+        const currentPrice = marketPrice || avgEntry;
+        const pnl = ((currentPrice - avgEntry) / avgEntry) * 100;
+        const pnlClass = pnl >= 0 ? 'positive' : 'negative';
+        const pnlSign = pnl >= 0 ? '+' : '';
+        
+        const stopPrice = (avgEntry * (1 - account.stopLoss)).toFixed(2);
+        const targetPrice = (avgEntry * 1.12).toFixed(2);
+        
+        const entryDate = new Date(pos.entryDate);
+        const now = new Date();
+        const daysHeld = Math.floor((now - entryDate) / (1000 * 60 * 60 * 24));
+        
+        const card = document.createElement('div');
+        card.className = 'position-card';
+        card.innerHTML = `
+            <div class="position-header">
+                <div class="position-ticker">${pos.ticker}</div>
+                <div class="position-pnl ${pnlClass}">${pnlSign}${pnl.toFixed(1)}%</div>
+            </div>
+            <div class="position-details">
+                Entry: ${avgEntry.toFixed(2)} | Shares: ${totalShares} | Layers: ${pos.layers.length}/5 | Days: ${daysHeld}
+            </div>
+            <div class="position-stops">
+                Stop: ${stopPrice} | Target: ${targetPrice} | Peak: ${pos.peakPrice.toFixed(2)}
+            </div>
+            <div class="position-actions">
+                <div class="position-action-btn" onclick="openUpdatePositionModal('${pos.id}')">Add Layer</div>
+                <div class="position-action-btn" onclick="openUpdatePeakModal('${pos.id}')">Update Peak</div>
+                <div class="position-action-btn exit" onclick="exitPosition('${pos.id}')">Exit</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function calculateAvgEntry(layers) {
+    let totalCost = 0;
+    let totalShares = 0;
+    
+    layers.forEach(layer => {
+        totalCost += layer.price * layer.shares;
+        totalShares += layer.shares;
+    });
+    
+    return totalCost / totalShares;
+}
+
+function openPositionModal(mode) {
+    const modal = document.getElementById('positionModal');
+    const title = document.getElementById('positionModalTitle');
+    
+    title.textContent = 'Add Position';
+    document.getElementById('positionTicker').value = document.getElementById('tickerSelect').value;
+    document.getElementById('positionEntry').value = marketPrice > 0 ? marketPrice.toFixed(2) : '';
+    document.getElementById('positionShares').value = '';
+    document.getElementById('positionPeak').value = '';
+    editingPositionId = null;
+    
+    modal.classList.add('active');
+}
+
+function closePositionModal() {
+    document.getElementById('positionModal').classList.remove('active');
+}
+
+function savePosition() {
+    const ticker = document.getElementById('positionTicker').value.toUpperCase();
+    const entry = parseFloat(document.getElementById('positionEntry').value);
+    const shares = parseInt(document.getElementById('positionShares').value);
+    const peak = parseFloat(document.getElementById('positionPeak').value) || entry;
+    
+    if (!ticker || !entry || !shares) {
+        alert('Please fill required fields');
+        return;
+    }
+    
+    const account = getActiveAccount();
+    const accountPositions = positions.filter(p => p.accountId === activeAccountId);
+    
+    if (accountPositions.length >= account.maxPositions) {
+        alert(`Maximum ${account.maxPositions} positions reached for this account`);
+        return;
+    }
+    
+    const newPosition = {
+        id: 'pos_' + Date.now(),
+        accountId: activeAccountId,
+        ticker,
+        entryDate: new Date().toISOString().split('T')[0],
+        entryMonth: new Date().getMonth() + 1,
+        layers: [{ price: entry, shares }],
+        peakPrice: peak
+    };
+    
+    positions.push(newPosition);
+    savePositions();
+    renderPositions();
+    closePositionModal();
+}
+
+function openUpdatePositionModal(posId) {
+    updatingPositionId = posId;
+    document.getElementById('updateShares').value = '';
+    document.getElementById('updatePrice').value = '';
+    document.getElementById('updatePositionModal').classList.add('active');
+}
+
+function closeUpdatePositionModal() {
+    document.getElementById('updatePositionModal').classList.remove('active');
+}
+
+function updatePosition() {
+    const shares = parseInt(document.getElementById('updateShares').value);
+    const price = parseFloat(document.getElementById('updatePrice').value);
+    
+    if (!shares || !price) {
+        alert('Please fill all fields');
+        return;
+    }
+    
+    const position = positions.find(p => p.id === updatingPositionId);
+    if (!position) return;
+    
+    if (position.layers.length >= 5) {
+        alert('Maximum 5 layers reached');
+        return;
+    }
+    
+    position.layers.push({ price, shares });
+    
+    // Update peak if current price is higher
+    if (price > position.peakPrice) {
+        position.peakPrice = price;
+    }
+    
+    savePositions();
+    renderPositions();
+    closeUpdatePositionModal();
+}
+
+function openUpdatePeakModal(posId) {
+    peakPricePositionId = posId;
+    const position = positions.find(p => p.id === posId);
+    document.getElementById('newPeakPrice').value = position.peakPrice.toFixed(2);
+    document.getElementById('updatePeakModal').classList.add('active');
+}
+
+function closeUpdatePeakModal() {
+    document.getElementById('updatePeakModal').classList.remove('active');
+}
+
+function savePeakPrice() {
+    const newPeak = parseFloat(document.getElementById('newPeakPrice').value);
+    
+    if (!newPeak) {
+        alert('Please enter a valid price');
+        return;
+    }
+    
+    const position = positions.find(p => p.id === peakPricePositionId);
+    if (!position) return;
+    
+    position.peakPrice = newPeak;
+    savePositions();
+    renderPositions();
+    closeUpdatePeakModal();
+}
+
+function exitPosition(posId) {
+    if (!confirm('Exit this position?')) return;
+    
+    positions = positions.filter(p => p.id !== posId);
+    savePositions();
+    renderPositions();
+}
+
+function updateDate() {
+    const now = new Date();
+    const options = { year: 'numeric', month: 'short', day: '2-digit' };
+    document.getElementById('dateDisplay').textContent = now.toLocaleDateString('en-US', options);
+}
+
+function updateDriver() {
+    const ticker = document.getElementById('tickerSelect').value;
+    document.getElementById('driverText').innerHTML = 
+        '<span>[DRIVER]</span> ' + ASSET_INFO[ticker].driver;
+}
+
+function selectLayer(num) {
+    selectedLayers = num;
+    const buttons = document.querySelectorAll('.layer-btn');
+    buttons.forEach((btn, idx) => {
+        if (idx === num) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+}
+
+function getTradingDays() {
+    const now = new Date();
+    const days = [];
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    let d = new Date(year, month, 1);
+    
+    while (d.getMonth() === month) {
+        const day = d.getDay();
+        if (day !== 0 && day !== 6) days.push(new Date(d));
+        d.setDate(d.getDate() + 1);
+    }
+    return days;
+}
+
+function isEntryWindow() {
+    const tradingDays = getTradingDays();
+    const today = new Date().toDateString();
+    
+    for (let i = 2; i <= 4 && i < tradingDays.length; i++) {
+        if (tradingDays[i].toDateString() === today) {
+            return { isEntry: true, day: i + 1 };
+        }
+    }
+    return { isEntry: false, day: 0 };
+}
+
+function calculateRSI(prices) {
+    if (prices.length < 15) return 50;
+    
+    let gains = 0, losses = 0;
+    for (let i = prices.length - 14; i < prices.length; i++) {
+        const change = prices[i] - prices[i - 1];
+        if (change > 0) gains += change;
+        else losses += Math.abs(change);
+    }
+    
+    const avgGain = gains / 14;
+    const avgLoss = losses / 14;
+    
+    if (avgLoss === 0) return 100;
+    const rs = avgGain / avgLoss;
+    return 100 - (100 / (1 + rs));
+}
+
+async function fetchMarketData() {
+    const key = document.getElementById('apiKeyInput').value || apiKey;
+    
+    if (!key) {
+        document.getElementById('apiBox').style.display = 'block';
+        showError('Please enter your Polygon.io API key');
+        return;
+    }
+
+    apiKey = key;
+    localStorage.setItem('polygonApiKey', key);
+
+    const ticker = document.getElementById('tickerSelect').value;
+    document.getElementById('dataBtn').textContent = '⌛ LOADING...';
+    document.getElementById('errorBox').style.display = 'none';
+    
+    try {
+        const endDate = new Date();
+        const startDate = new Date(endDate);
+        startDate.setDate(startDate.getDate() - 30);
+        
+        const formatDate = (d) => d.toISOString().split('T')[0];
+        
+        const response = await fetch(
+            `https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/${formatDate(startDate)}/${formatDate(endDate)}?apiKey=${key}`
+        );
+        
+        if (!response.ok) {
+            throw new Error('Failed to fetch data. Check your API key.');
+        }
+        
+        const data = await response.json();
+        
+        if (!data.results || data.results.length === 0) {
+            throw new Error('No data returned for ' + ticker);
+        }
+        
+        const prices = data.results.map(r => r.c);
+        marketPrice = prices[prices.length - 1];
+        marketRSI = Math.round(calculateRSI(prices));
+        
+        document.getElementById('priceDisplay').textContent = marketPrice.toFixed(2);
+        document.getElementById('rsiDisplay').textContent = marketRSI;
+        
+        // Update peak prices for positions with current ticker
+        positions.filter(p => p.ticker === ticker && p.accountId === activeAccountId).forEach(pos => {
+            if (marketPrice > pos.peakPrice) {
+                pos.peakPrice = marketPrice;
+            }
+        });
+        savePositions();
+        renderPositions();
+        
+    } catch (err) {
+        showError(err.message);
+        marketPrice = 0;
+        marketRSI = 0;
+        document.getElementById('priceDisplay').textContent = '—';
+        document.getElementById('rsiDisplay').textContent = '—';
+    } finally {
+        document.getElementById('dataBtn').textContent = '🔄 LIVE DATA';
+    }
+}
+
+function showError(msg) {
+    const errorBox = document.getElementById('errorBox');
+    errorBox.textContent = '⚠️ ' + msg;
+    errorBox.style.display = 'block';
+}
+
+function runAnalysis() {
+    const ticker = document.getElementById('tickerSelect').value;
+    const account = getActiveAccount();
+    const avgEntry = parseFloat(document.getElementById('avgEntryInput').value);
+    
+    const { isEntry, day } = isEntryWindow();
+    const currentMonth = new Date().getMonth() + 1;
+    const isSeasonalMonth = SEASONAL_MAP[ticker].includes(currentMonth);
+    
+    const riskDollars = account.equity * account.riskPerTrade;
+    const fullPosition = riskDollars / account.stopLoss;
+    
+    const recommendations = [];
+    
+    // Check existing positions for this ticker
+    const existingPosition = positions.find(p => p.ticker === ticker && p.accountId === activeAccountId);
+    
+    if (existingPosition) {
+        analyzeExistingPosition(existingPosition, account, recommendations);
+    } else if (avgEntry > 0 && selectedLayers > 0) {
+        // Manual position analysis (legacy mode)
+        analyzeManualPosition(ticker, avgEntry, selectedLayers, account, recommendations);
+    } else {
+        // New entry signal
+        analyzeEntrySignal(ticker, isEntry, day, isSeasonalMonth, fullPosition, account, recommendations);
+    }
+    
+    displayAnalysis(ticker, recommendations);
+}
+
+function analyzeExistingPosition(pos, account, recommendations) {
+    const avgEntry = calculateAvgEntry(pos.layers);
+    const totalShares = pos.layers.reduce((sum, l) => sum + l.shares, 0);
+    const currentPrice = marketPrice || avgEntry;
+    const pnl = ((currentPrice - avgEntry) / avgEntry) * 100;
+    
+    const stopPrice = avgEntry * (1 - account.stopLoss);
+    const targetPrice = avgEntry * 1.12;
+    const trailStopPrice = pos.peakPrice * 0.97;
+    
+    const entryDate = new Date(pos.entryDate);
+    const now = new Date();
+    const daysHeld = Math.floor((now - entryDate) / (1000 * 60 * 60 * 24));
+    
+    // Check exit conditions
+    if (currentPrice <= stopPrice) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '🔴 STOP LOSS HIT',
+            message: 'EXIT NOW - Stop loss triggered',
+            details: `Current: ${currentPrice.toFixed(2)} | Stop: ${stopPrice.toFixed(2)} (${pnl.toFixed(1)}%)`,
+            subDetails: `Sell ${totalShares} shares immediately`,
+            priority: 'critical',
+            copyText: `SELL ${totalShares} ${pos.ticker} @ MARKET`
+        });
+    } else if (currentPrice >= targetPrice) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '🎯 PROFIT TARGET',
+            message: 'EXIT NOW - Profit target reached (+12%)',
+            details: `Current: ${currentPrice.toFixed(2)} | P&L: +${pnl.toFixed(1)}%`,
+            subDetails: `Sell ${totalShares} shares at market`,
+            priority: 'high',
+            copyText: `SELL ${totalShares} ${pos.ticker} @ MARKET`
+        });
+    } else if (marketRSI > 78 && marketRSI > 0) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '📊 RSI OVERBOUGHT',
+            message: `EXIT NOW - RSI ${marketRSI} exceeds 78`,
+            details: `P&L: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}% | Overbought condition`,
+            subDetails: `Sell ${totalShares} shares at market`,
+            priority: 'high',
+            copyText: `SELL ${totalShares} ${pos.ticker} @ MARKET`
+        });
+    } else if (pnl >= 6 && currentPrice <= trailStopPrice) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '⏬ TRAILING STOP',
+            message: 'EXIT NOW - Price fell 3% from peak',
+            details: `Peak: ${pos.peakPrice.toFixed(2)} | Trail Stop: ${trailStopPrice.toFixed(2)}`,
+            subDetails: `Sell ${totalShares} shares at market`,
+            priority: 'high',
+            copyText: `SELL ${totalShares} ${pos.ticker} @ MARKET`
+        });
+    } else if (daysHeld >= 28) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '⏰ TIME LIMIT',
+            message: 'EXIT TODAY - 28-day holding period reached',
+            details: `Days held: ${daysHeld} | P&L: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%`,
+            subDetails: `Sell ${totalShares} shares at market`,
+            priority: 'high',
+            copyText: `SELL ${totalShares} ${pos.ticker} @ MARKET`
+        });
+    } else if (now.getMonth() + 1 !== pos.entryMonth) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '📅 MONTH-END MANDATORY',
+            message: 'EXIT NOW - Entry month has ended',
+            details: `Entered: Month ${pos.entryMonth} | Current: Month ${now.getMonth() + 1}`,
+            subDetails: 'Seasonal edge expired - exit immediately',
+            priority: 'critical',
+            copyText: `SELL ${totalShares} ${pos.ticker} @ MARKET`
+        });
+    } else {
+        // Check if can add layer
+        if (pnl < -1.5 && marketRSI < 44 && marketRSI > 0 && pos.layers.length < 5) {
+            const nextLayerIdx = pos.layers.length;
+            const riskDollars = account.equity * account.riskPerTrade;
+            const fullPosition = riskDollars / account.stopLoss;
+            const layerSize = fullPosition * LAYER_SIZES[nextLayerIdx];
+            const shares = Math.floor(layerSize / currentPrice);
+            
+            recommendations.push({
+                type: 'LAYER',
+                action: '➕ ADD LAYER',
+                message: `Add layer ${nextLayerIdx + 1} - Position down ${pnl.toFixed(1)}%`,
+                details: `Buy ${shares} shares @ ${currentPrice.toFixed(2)} (RSI: ${marketRSI})`,
+                subDetails: 'After fill, click "Add Layer" button and update stop loss',
+                priority: 'medium',
+                copyText: `BUY ${shares} ${pos.ticker} @ ${currentPrice.toFixed(2)} LIMIT DAY`
+            });
+        } else {
+            // Hold signal
+            const daysLeft = 28 - daysHeld;
+            recommendations.push({
+                type: 'HOLD',
+                action: '✅ HOLD POSITION',
+                message: `P&L: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}% | ${pos.layers.length}/5 layers | ${daysLeft}d left`,
+                details: `Stop: ${stopPrice.toFixed(2)} (${((stopPrice - currentPrice) / currentPrice * 100).toFixed(1)}% away)`,
+                subDetails: `Target: ${targetPrice.toFixed(2)} (${((targetPrice - currentPrice) / currentPrice * 100).toFixed(1)}% away) | Peak: ${pos.peakPrice.toFixed(2)}`,
+                priority: 'low'
+            });
+        }
+        
+        // Month-end warning
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const daysLeftInMonth = lastDay - now.getDate();
+        if (daysLeftInMonth <= 3 && now.getMonth() + 1 === pos.entryMonth) {
+            recommendations.push({
+                type: 'WARNING',
+                action: '⚠️ MONTH-END APPROACHING',
+                message: `${daysLeftInMonth} day${daysLeftInMonth !== 1 ? 's' : ''} until mandatory exit`,
+                details: 'Must exit all positions on last trading day of entry month',
+                priority: 'high'
+            });
+        }
+    }
+}
+
+function analyzeManualPosition(ticker, avgEntry, layers, account, recommendations) {
+    const currentPrice = marketPrice || avgEntry;
+    const pnl = ((currentPrice - avgEntry) / avgEntry) * 100;
+    const stopPrice = avgEntry * (1 - account.stopLoss);
+    const targetPrice = avgEntry * 1.12;
+    
+    if (currentPrice <= stopPrice) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '🔴 STOP LOSS',
+            message: 'EXIT NOW - Stop loss triggered',
+            details: `Current: ${currentPrice.toFixed(2)} | Stop: ${stopPrice.toFixed(2)}`,
+            priority: 'critical'
+        });
+    } else if (currentPrice >= targetPrice) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '🎯 PROFIT TARGET',
+            message: 'EXIT NOW - Profit target reached',
+            details: `P&L: +${pnl.toFixed(1)}% | Target: +12%`,
+            priority: 'high'
+        });
+    } else if (marketRSI > 78 && marketRSI > 0) {
+        recommendations.push({
+            type: 'EXIT',
+            action: '📊 RSI OVERBOUGHT',
+            message: 'EXIT NOW - RSI > 78',
+            details: `RSI: ${marketRSI} | Threshold: 78`,
+            priority: 'high'
+        });
+    } else if (pnl < -1.5 && marketRSI < 44 && marketRSI > 0 && layers < 5) {
+        const riskDollars = account.equity * account.riskPerTrade;
+        const fullPosition = riskDollars / account.stopLoss;
+        const layerSize = fullPosition * LAYER_SIZES[layers];
+        const shares = Math.floor(layerSize / currentPrice);
+        
+        recommendations.push({
+            type: 'LAYER',
+            action: '➕ ADD LAYER',
+            message: `Add layer ${layers + 1} - Position down ${pnl.toFixed(1)}%`,
+            details: `Buy ${shares} shares @ ${currentPrice.toFixed(2)} (RSI: ${marketRSI})`,
+            subDetails: 'Update stop loss after adding layer',
+            priority: 'medium'
+        });
+    } else {
+        recommendations.push({
+            type: 'HOLD',
+            action: '✅ HOLD',
+            message: `Position: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%`,
+            details: `${layers}/5 layers | RSI: ${marketRSI}`,
+            priority: 'low'
+        });
+    }
+}
+
+function analyzeEntrySignal(ticker, isEntry, day, isSeasonalMonth, fullPosition, account, recommendations) {
+    const currentMonth = new Date().getMonth() + 1;
+    const accountPositions = positions.filter(p => p.accountId === activeAccountId);
+    
+    if (isEntry && isSeasonalMonth) {
+        if (accountPositions.length >= account.maxPositions) {
+            recommendations.push({
+                type: 'WARNING',
+                action: '⚠️ MAX POSITIONS',
+                message: `Cannot enter - ${account.maxPositions} positions already open`,
+                details: `Close a position before opening new trades`,
+                priority: 'medium'
+            });
+        } else if (marketPrice > 0) {
+            const layer1Size = fullPosition * LAYER_SIZES[0];
+            const shares = Math.floor(layer1Size / marketPrice);
+            const stopPrice = (marketPrice * (1 - account.stopLoss)).toFixed(2);
+            const targetPrice = (marketPrice * 1.12).toFixed(2);
+            const riskDollars = (account.equity * account.riskPerTrade).toFixed(0);
+            
+            recommendations.push({
+                type: 'ENTRY',
+                action: '🟢 NEW ENTRY SIGNAL',
+                message: `Day ${day} entry window - ENTER ${ticker}`,
+                details: `Buy ${shares} shares @ ${marketPrice.toFixed(2)} (Layer 1 of 5)`,
+                subDetails: `Stop: ${stopPrice} (-${(account.stopLoss * 100).toFixed(1)}%) | Target: ${targetPrice} (+12%) | Risk: ${riskDollars}`,
+                priority: 'high',
+                copyText: `BUY ${shares} ${ticker} @ ${marketPrice.toFixed(2)} LIMIT DAY
+STOP ${shares} ${ticker} @ ${stopPrice} GTC`
+            });
+        } else {
+            recommendations.push({
+                type: 'ENTRY',
+                action: '🟢 ENTRY SIGNAL',
+                message: `Day ${day} entry window - ${ticker} in season`,
+                details: 'Fetch live data to calculate position size',
+                subDetails: 'Click "LIVE DATA" button above',
+                priority: 'high'
+            });
+        }
+    } else if (!isSeasonalMonth) {
+        const months = SEASONAL_MAP[ticker].map(m => 
+            new Date(0, m - 1).toLocaleString('en-US', { month: 'short' })
+        ).join(', ');
+        
+        recommendations.push({
+            type: 'INFO',
+            action: '⚠️ OUT OF SEASON',
+            message: `${ticker} is not in season for ${new Date(0, currentMonth - 1).toLocaleString('en-US', { month: 'long' })}`,
+            details: `Active months: ${months}`,
+            priority: 'low'
+        });
+    } else if (!isEntry && isSeasonalMonth) {
+        const tradingDays = getTradingDays();
+        const today = new Date().toDateString();
+        const currentDay = tradingDays.findIndex(d => d.toDateString() === today) + 1;
+        
+        recommendations.push({
+            type: 'INFO',
+            action: '⏳ WAIT',
+            message: 'Outside entry window (days 3-5)',
+            details: `Current trading day: ${currentDay}`,
+            priority: 'low'
+        });
+    }
+}
+
+function getPriorityColor(priority) {
+    switch(priority) {
+        case 'critical': return '#ff4444';
+        case 'high': return '#00ff88';
+        case 'medium': return '#ffaa00';
+        default: return '#666';
+    }
+}
+
+function displayAnalysis(ticker, recommendations) {
+    const outputBox = document.getElementById('outputBox');
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' });
+    const account = getActiveAccount();
+    
+    let html = '<div class="output-content">';
+    html += `<div style="font-size:18px; font-weight:bold; color:#fff; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center">`;
+    html += `<span>${ticker} - ${dateStr}</span>`;
+    html += `<span style="font-size:14px; color:#00ff88">${account.name}</span>`;
+    html += `</div>`;
+    
+    if (marketPrice > 0 || marketRSI > 0) {
+        html += `<div style="font-size:13px; color:#999; margin-bottom:15px;">`;
+        if (marketPrice > 0) html += `Price: ${marketPrice.toFixed(2)} | `;
+        if (marketRSI > 0) html += `RSI: ${marketRSI}`;
+        html += `</div>`;
+    }
+    
+    recommendations.forEach(rec => {
+        const color = getPriorityColor(rec.priority);
+        html += `<div class="rec-card" style="border:1px solid ${color}44; border-left:4px solid ${color}">`;
+        html += `<div class="rec-action" style="color:${color}">${rec.action}</div>`;
+        html += `<div class="rec-message">${rec.message}</div>`;
+        html += `<div class="rec-details">${rec.details}</div>`;
+        if (rec.subDetails) {
+            html += `<div class="rec-sub">${rec.subDetails}</div>`;
+        }
+        if (rec.copyText) {
+            html += `<div class="copy-btn" onclick="copyToClipboard('${rec.copyText.replace(/'/g, "\\'")}')">📋 COPY ORDER</div>`;
+        }
+        html += `</div>`;
+    });
+    
+    html += '</div>';
+    outputBox.innerHTML = html;
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Order copied to clipboard!');
+    }).catch(err => {
+        alert('Failed to copy: ' + err);
+    });
+}
+
+function buildSeasonalMatrix() {
+    const tbody = document.getElementById('matrixBody');
+    const currentMonth = new Date().getMonth() + 1;
+    const header = document.getElementById('matrixHeader');
+    
+    const ths = header.querySelectorAll('th');
+    ths.forEach((th, idx) => {
+        if (idx === currentMonth) {
+            th.classList.add('col-highlight', 'col-highlight-header');
+        }
+    });
+    
+    let html = '';
+    Object.keys(SEASONAL_MAP).forEach(ticker => {
+        html += '<tr>';
+        html += `<td>${ticker}</td>`;
+        
+        for (let month = 1; month <= 12; month++) {
+            const isActive = SEASONAL_MAP[ticker].includes(month);
+            const isCurrentMonth = month === currentMonth;
+            
+            html += `<td${isCurrentMonth ? ' class="col-highlight"' : ''}>`;
+            if (isActive) {
+                html += `<span class="dot-small${isCurrentMonth ? ' active' : ''}"></span>`;
+            }
+            html += '</td>';
+        }
+        html += '</tr>';
+    });
+    
+    tbody.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
